@@ -169,6 +169,19 @@ Pour le TP3, la simulation a été faite avec **GHDL** et un modèle de la Block
 
 Le test détecte bien un décalage d'un seul pixel : sans la compensation de latence, il trouve 6 354 pixels faux sur la première image.
 
+## Difficultés rencontrées et ce que j'ai appris
+
+### Deux difficultés
+
+1. **L'image affichée était décalée d'un pixel.** La Block ROM est synchrone : elle rend la donnée un cycle d'horloge après avoir reçu l'adresse, quand le balayage VGA a déjà avancé d'un pixel. J'ai résolu le problème en présentant à la mémoire l'adresse du pixel **suivant** dans `VGA_PROM_2`. Un script Python qui compare chaque pixel de l'écran à l'image attendue le détecte : 6 354 pixels faux sans la compensation, 0 avec.
+2. **Un énoncé contradictoire.** Le texte du TP parlait de données sur 12 bits, alors que la figure de l'IP et les fichiers `.coe` fournis étaient en 8 bits. J'ai suivi les fichiers réels (format `RRRGGGBB`), étendu chaque couleur à 4 bits pour la sortie VGA en recopiant les bits de poids fort, et documenté l'écart.
+
+### Trois apprentissages
+
+1. **Une mémoire synchrone impose de décaler l'adresse.** Il faut raisonner en cycles d'horloge, et non en pixels, entre la génération de l'adresse et l'arrivée de la donnée.
+2. **Un test pixel par pixel en simulation (GHDL) détecte ce qu'on ne voit pas à l'œil.** Un décalage d'un seul pixel est invisible sur une photo d'écran, mais le test le chiffre.
+3. **Le matériel peut remplacer un opérateur coûteux.** L'adresse `ypix × 240 + xpix` se calcule sans multiplieur, avec quatre décalages et quatre additions (240 = 128 + 64 + 32 + 16).
+
 ## Organisation du dossier
 
 ```
